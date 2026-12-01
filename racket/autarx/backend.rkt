@@ -34,9 +34,9 @@
 (define (kind-string kind) (hash-ref kind->json kind))
 
 (define-rpc (open_workspace [path : String] : WorkspaceSummary)
-  (domain:open_workspace))
+  (domain:open_workspace path))
 
-(define (domain:open_workspace)
+(define (domain:open_workspace path)
   (progress "indexing 0%")
   (define index (build-workspace-index path))
   (set-box! current-index index)
@@ -57,15 +57,15 @@
   (summary->dto (require-index)))
 
 (define-rpc (find_objects [pattern : String] : (List SemanticObjectDto))
-  (domain:find_objects))
+  (domain:find_objects pattern))
 
-(define (domain:find_objects)
+(define (domain:find_objects pattern)
   (objects->dtos (find-by-name (require-index) pattern)))
 
 (define-rpc (list_objects [kind : String] : (List SemanticObjectDto))
-  (domain:list_objects))
+  (domain:list_objects kind))
 
-(define (domain:list_objects)
+(define (domain:list_objects kind)
   (define index (require-index))
   (define wanted
     (for/list ([(k _) (in-hash kind->json)]) k))
@@ -77,9 +77,9 @@
    (filter keep (workspace-index-objects index))))
 
 (define-rpc (get_refs [name-or-path : String] : (List ReferenceDto))
-  (domain:get_refs))
+  (domain:get_refs name-or-path))
 
-(define (domain:get_refs)
+(define (domain:get_refs name-or-path)
   (define index (require-index))
   (define resolution (resolve-object index name-or-path))
   (case (resolution-status resolution)
