@@ -34,6 +34,9 @@
 (define (kind-string kind) (hash-ref kind->json kind))
 
 (define-rpc (open_workspace [path : String] : WorkspaceSummary)
+  (domain:open_workspace))
+
+(define (domain:open_workspace)
   (progress "indexing 0%")
   (define index (build-workspace-index path))
   (set-box! current-index index)
@@ -41,16 +44,28 @@
   (summary->dto index))
 
 (define-rpc (close_workspace : Bool)
+  (domain:close_workspace))
+
+(define (domain:close_workspace)
   (set-box! current-index #f)
   #t)
 
 (define-rpc (workspace_summary : WorkspaceSummary)
+  (domain:workspace_summary))
+
+(define (domain:workspace_summary)
   (summary->dto (require-index)))
 
 (define-rpc (find_objects [pattern : String] : (List SemanticObjectDto))
+  (domain:find_objects))
+
+(define (domain:find_objects)
   (objects->dtos (find-by-name (require-index) pattern)))
 
 (define-rpc (list_objects [kind : String] : (List SemanticObjectDto))
+  (domain:list_objects))
+
+(define (domain:list_objects)
   (define index (require-index))
   (define wanted
     (for/list ([(k _) (in-hash kind->json)]) k))
@@ -62,6 +77,9 @@
    (filter keep (workspace-index-objects index))))
 
 (define-rpc (get_refs [name-or-path : String] : (List ReferenceDto))
+  (domain:get_refs))
+
+(define (domain:get_refs)
   (define index (require-index))
   (define resolution (resolve-object index name-or-path))
   (case (resolution-status resolution)
@@ -72,8 +90,10 @@
     [else '()]))
 
 (define-rpc (trace_from [name-or-path : String]
-                        [depth : Int64]
-                        : TraceDto)
+                        [depth : Int64] : TraceDto)
+  (domain:trace_from name-or-path depth))
+
+(define (domain:trace_from name-or-path depth)
   (define index (require-index))
   (define resolution (resolve-object index name-or-path))
   (case (resolution-status resolution)
@@ -84,19 +104,27 @@
     [else (trace-result->empty name-or-path depth)]))
 
 (define-rpc (list_ecus : (List SemanticObjectDto))
+  (domain:list_ecus))
+
+(define (domain:list_ecus)
   (define index (require-index))
   (objects->dtos
    (filter (λ (o) (eq? (semantic-object-kind o) 'ecu))
            (workspace-index-objects index))))
 
 (define-rpc (unresolved_references : (List ReferenceDto))
+  (domain:unresolved_references))
+
+(define (domain:unresolved_references)
   (map reference->dto
        (filter (compose not arx-reference-resolved)
                (workspace-index-references (require-index)))))
 
 (define-rpc (diff_workspaces [before : String]
-                             [after : String]
-                             : DiffDto)
+                             [after : String] : DiffDto)
+  (domain:diff_workspaces before after))
+
+(define (domain:diff_workspaces before after)
   (progress "diffing 0%")
   (define d
     (compare-workspaces (build-workspace-index before)
@@ -106,8 +134,10 @@
 
 (define-rpc (impact_for_ecu [before : String]
                             [after : String]
-                            [ecu-name : String]
-                            : DiffDto)
+                            [ecu-name : String] : DiffDto)
+  (domain:impact_for_ecu before after ecu-name))
+
+(define (domain:impact_for_ecu before after ecu-name)
   (define before-idx (build-workspace-index before))
   (define after-idx (build-workspace-index after))
   (define after-r (resolve-object after-idx ecu-name))
@@ -129,9 +159,15 @@
   (impact->dto report))
 
 (define-rpc (communication : CommunicationDto)
+  (domain:communication))
+
+(define (domain:communication)
   (comm->dto (build-communication (require-index))))
 
 (define-rpc (validate_workspace : (List String))
+  (domain:validate_workspace))
+
+(define (domain:validate_workspace)
   ;; structural checks over every ECUC module in the open workspace
   (define index (require-index))
   (for/list ([d (in-list (workspace-index-documents index))])
@@ -144,8 +180,10 @@
 
 ;; reviewed patch flow: plan is read-only, apply keeps backups + history
 (define-rpc (patch_plan [workspace : String]
-                        [ops-json : String]
-                        : DiffDto)
+                        [ops-json : String] : DiffDto)
+  (domain:patch_plan workspace ops-json))
+
+(define (domain:patch_plan workspace ops-json)
   (define parsed (parse-patch-op-set ops-json))
   (unless (null? (cdr parsed))
     (error 'patch_plan "~a" (string-join (cdr parsed) "; ")))
@@ -155,8 +193,10 @@
   (diff->dto (patch-plan-diff plan)))
 
 (define-rpc (patch_apply [workspace : String]
-                         [ops-json : String]
-                         : DiffDto)
+                         [ops-json : String] : DiffDto)
+  (domain:patch_apply workspace ops-json))
+
+(define (domain:patch_apply workspace ops-json)
   (define parsed (parse-patch-op-set ops-json))
   (unless (null? (cdr parsed))
     (error 'patch_apply "~a" (string-join (cdr parsed) "; ")))
@@ -186,6 +226,9 @@
 ;; Never raises: network/manifest failures surface as status "error" so a
 ;; headless check can't take the host down with it.
 (define-rpc (check_updates : UpdateCheck)
+  (domain:check_updates))
+
+(define (domain:check_updates)
   (with-handlers
       ([exn:fail?
         (lambda (e)
@@ -202,12 +245,18 @@
 ;; Runs on a backend worker thread; the host follows progress via
 ;; update_state. Never raises: failures surface through the state's phase.
 (define-rpc (start_download : Void)
+  (domain:start_download))
+
+(define (domain:start_download)
   (with-handlers
       ([exn:fail? (lambda (e) (set-update-error! (exn-message e)))])
     (start-download!))
   (void))
 
 (define-rpc (update_state : UpdateState)
+  (domain:update_state))
+
+(define (domain:update_state)
   (define s (update-state-snapshot))
   (UpdateState
    (hash-ref s 'phase "idle")
