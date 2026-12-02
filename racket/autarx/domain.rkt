@@ -19,6 +19,8 @@
 
 (provide current-progress-sink
          domain:workspace-overview-json
+         domain:find-objects-json
+         domain:list-objects-json
          domain:open_workspace
          domain:close_workspace
          domain:workspace_summary
@@ -338,3 +340,20 @@
           'fileErrorCount (workspace-summary-file-error-count s)
           'autosarRelease (or (workspace-summary-autosar-release s) 'null)
           'mixedSchema (workspace-summary-mixed-schema s)))
+
+;; Glaze projections use semantic objects directly, not Rivet records.
+(define (object->json o)
+  (hasheq 'shortName (semantic-object-short-name o)
+          'elementType (semantic-object-element-type o)
+          'semanticKind (kind-string (semantic-object-kind o))
+          'absolutePath (semantic-object-absolute-path o)
+          'sourceFile (semantic-object-source-file o)))
+
+(define (domain:find-objects-json pattern)
+  (map object->json (find-by-name (require-index) pattern)))
+
+(define (domain:list-objects-json kind)
+  (for/list ([o (in-list (workspace-index-objects (require-index)))]
+             #:when (or (string=? kind "all")
+                        (string=? kind (kind-string (semantic-object-kind o)))))
+    (object->json o)))
