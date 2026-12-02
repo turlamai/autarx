@@ -18,6 +18,7 @@
          "rivet-schema.rkt")
 
 (provide current-progress-sink
+         domain:workspace-overview-json
          domain:open_workspace
          domain:close_workspace
          domain:workspace_summary
@@ -322,3 +323,18 @@
 (define (count-where pred lst)
   (for/sum ([x (in-list lst)] #:when (pred x)) 1))
 
+
+;; JSON projection independent of the legacy DTO representation.
+(define (domain:workspace-overview-json)
+  (define index (require-index))
+  (define s (summarize index))
+  (hasheq 'sourcePath (workspace-index-source-path index)
+          'fileCount (workspace-summary-file-count s)
+          'identifiableCount (workspace-summary-identifiable-count s)
+          'packageCount (workspace-summary-package-count s)
+          'referenceCount (workspace-summary-reference-count s)
+          'unresolvedCount (workspace-summary-unresolved-reference-count s)
+          'duplicateCount (workspace-summary-duplicate-path-count s)
+          'fileErrorCount (workspace-summary-file-error-count s)
+          'autosarRelease (or (workspace-summary-autosar-release s) 'null)
+          'mixedSchema (workspace-summary-mixed-schema s)))
