@@ -20,6 +20,12 @@
                               (domain:workspace-overview-json)))]
   [(POST "api/workspace/overview" #:returns GValue)
    (overview) (with-workspace domain:workspace-overview-json)]
+  [(POST "api/objects/find" #:returns GValue)
+   (findObjects [pattern GString])
+   (with-workspace (lambda () (domain:find-objects-json pattern)))]
+  [(POST "api/objects/list" #:returns GValue)
+   (listObjects [kind GString])
+   (with-workspace (lambda () (domain:list-objects-json kind)))]
   [(POST "api/workspace/close" #:returns GBool)
    (closeWorkspace) (with-workspace domain:close_workspace)]
   [(POST "api/workspace/validate" #:returns GValue)
