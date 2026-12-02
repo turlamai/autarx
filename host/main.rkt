@@ -1,0 +1,33 @@
+#lang racket/base
+;; Read-only workbench carrier; patch mutation stays outside this slice.
+(require glaze/app glaze/api glaze/api-macros glaze/types glaze/events
+         racket/runtime-path "../racket/autarx/domain.rkt")
+(provide api)
+(define bus (make-event-bus))
+(define lock (make-semaphore 1))
+(define (with-workspace thunk)
+  (call-with-semaphore lock
+    (lambda ()
+      (parameterize ([current-progress-sink
+                      (lambda (message) (bus-broadcast! bus 'progress message))])
+        (thunk)))))
+(define-api-routes api
+  [(POST "api/health" #:returns GValue)
+   (health) (hasheq 'ok #t 'carrier "glaze")]
+  [(POST "api/workspace/open" #:returns GValue)
+   (openWorkspace [path GString])
+   (with-workspace (lambda () (domain:open_workspace path)
+                              (domain:workspace-overview-json)))]
+  [(POST "api/workspace/overview" #:returns GValue)
+   (overview) (with-workspace domain:workspace-overview-json)]
+  [(POST "api/workspace/close" #:returns GBool)
+   (closeWorkspace) (with-workspace domain:close_workspace)]
+  [(POST "api/workspace/validate" #:returns GValue)
+   (validateWorkspace) (with-workspace domain:validate_workspace)])
+(define-runtime-path public-dir "web")
+(module+ main
+  (define-values (_kind stop)
+    (run-app #:public-dir public-dir #:api api #:events bus
+             #:transport 'native #:app-id "autarx" #:title "Autarx"
+             #:width 1280 #:height 850))
+  (stop))
