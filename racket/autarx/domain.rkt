@@ -21,6 +21,8 @@
          domain:workspace-overview-json
          domain:find-objects-json
          domain:list-objects-json
+         domain:object-references-json
+         domain:unresolved-references-json
          domain:open_workspace
          domain:close_workspace
          domain:workspace_summary
@@ -357,3 +359,30 @@
              #:when (or (string=? kind "all")
                         (string=? kind (kind-string (semantic-object-kind o)))))
     (object->json o)))
+
+;; Preserve incoming/outgoing reference semantics without legacy DTOs.
+(define (reference->json r)
+  (hasheq 'kind (arx-reference-kind r)
+          'sourcePath (arx-reference-source-path r)
+          'sourceElementPath (arx-reference-source-element-path r)
+          'targetPath (arx-reference-target-path r)
+          'resolved (arx-reference-resolved r)))
+
+(define (domain:object-references-json name-or-path)
+  (define index (require-index))
+  (define resolution (resolve-object index name-or-path))
+  (define status (resolution-status resolution))
+  (hasheq 'status (symbol->string status)
+          'references
+          (if (eq? status 'found)
+              (let ([path (semantic-object-absolute-path
+                           (resolution-object resolution))])
+                (map reference->json
+                     (append (outgoing-of index path)
+                             (incoming-of index path))))
+              '())))
+
+(define (domain:unresolved-references-json)
+  (for/list ([r (in-list (workspace-index-references (require-index)))]
+             #:unless (arx-reference-resolved r))
+    (reference->json r)))

@@ -26,6 +26,12 @@
   [(POST "api/objects/list" #:returns GValue)
    (listObjects [kind GString])
    (with-workspace (lambda () (domain:list-objects-json kind)))]
+  [(POST "api/objects/references" #:returns GValue)
+   (objectReferences [nameOrPath GString])
+   (with-workspace (lambda () (domain:object-references-json nameOrPath)))]
+  [(POST "api/workspace/unresolved-references" #:returns GValue)
+   (unresolvedReferences)
+   (with-workspace domain:unresolved-references-json)]
   [(POST "api/workspace/close" #:returns GBool)
    (closeWorkspace) (with-workspace domain:close_workspace)]
   [(POST "api/workspace/validate" #:returns GValue)
