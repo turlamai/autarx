@@ -32,6 +32,9 @@
   [(POST "api/workspace/unresolved-references" #:returns GValue)
    (unresolvedReferences)
    (with-workspace domain:unresolved-references-json)]
+  [(POST "api/workspace/diff" #:returns GValue)
+   (diffWorkspaces [before GString] [after GString])
+   (with-workspace (lambda () (domain:diff-workspaces-json before after)))]
   [(POST "api/workspace/close" #:returns GBool)
    (closeWorkspace) (with-workspace domain:close_workspace)]
   [(POST "api/workspace/validate" #:returns GValue)
