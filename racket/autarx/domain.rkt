@@ -23,6 +23,7 @@
          domain:list-objects-json
          domain:object-references-json
          domain:unresolved-references-json
+         domain:diff-workspaces-json
          domain:open_workspace
          domain:close_workspace
          domain:workspace_summary
@@ -114,13 +115,30 @@
        (filter (compose not arx-reference-resolved)
                (workspace-index-references (require-index)))))
 
-(define (domain:diff_workspaces before after)
+(define (compare-deliveries before after)
   (progress "diffing 0%")
   (define d
     (compare-workspaces (build-workspace-index before)
                         (build-workspace-index after)))
   (progress "diffing 100%")
-  (diff->dto d))
+  d)
+
+(define (domain:diff_workspaces before after)
+  (diff->dto (compare-deliveries before after)))
+
+(define (domain:diff-workspaces-json before after)
+  (define d (compare-deliveries before after))
+  (hasheq 'identical (workspace-diff-empty? d)
+          'objectChanges
+          (for/list ([c (in-list (workspace-diff-objects d))])
+            (hasheq 'changeType
+                    (case (object-change-change-type c)
+                      [(added) "added"] [(removed) "removed"] [else "modified"])
+                    'shortName (object-change-short-name c)
+                    'semanticKind (kind-string (object-change-kind c))
+                    'absolutePath (object-change-absolute-path c)
+                    'detail (format "~a" (or (object-change-element-type c) "?"))))
+          'referenceChangeCount (length (workspace-diff-references d))))
 
 (define (domain:impact_for_ecu before after ecu-name)
   (define before-idx (build-workspace-index before))
