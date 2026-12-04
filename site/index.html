@@ -209,7 +209,7 @@ html:lang(en) .vs-zh,html:lang(zh) .vs-en{display:none!important}
                     <div class="code-window">
                         <div class="window-header">
                             <div class="window-controls" aria-hidden="true"><span class="traffic-light close"></span><span class="traffic-light minimize"></span><span class="traffic-light maximize"></span></div>
-                            <div class="window-title" data-i18n="hero.term-title">autarx — 真实命令与输出</div>
+                            <div class="window-title" data-i18n="hero.term-title">autarx — 命令与输出示意</div>
                         </div>
                         <div class="code-body"><span class="prompt">$</span> <span class="cmd">autarx inspect</span> shared/fixtures/OemDelivery
 workspace         shared/fixtures/OemDelivery
@@ -291,7 +291,7 @@ closure: 7 objects in scope, relevant changes: 4, unrelated: 2, <span class="fla
                     <tr><th data-i18n="pf.input">输入</th><td data-i18n="pf.input-v">ARXML — System Description / System Extract / ECU Extract / ECUC / 通信，多文件交付包</td></tr>
                     <tr><th data-i18n="pf.automation">自动化</th><td data-i18n="pf.automation-v">CLI 稳定 JSON 输出（CI / AI agent 友好）+ MCP 服务器</td></tr>
                     <tr><th data-i18n="pf.license">许可</th><td data-i18n="pf.license-v">源码可见，专有许可（source-available, proprietary）</td></tr>
-                    <tr><th data-i18n="pf.milestone">里程碑</th><td data-i18n="pf.milestone-v">分析栈已交付：语义引擎、语义 diff、ECU 影响分析、通信投影、厂商交接、受控编辑、MCP；Windows GUI 宿主已上线（2026-11 平台重置为 Windows 专用）；M9 质量、性能与签名验证进行中</td></tr>
+                    <tr><th data-i18n="pf.milestone">里程碑</th><td data-i18n="pf.milestone-v">语义引擎、语义 diff、ECU 影响分析、通信投影、厂商交接、受控编辑及 MCP 已有实现；Windows GUI 正在验证。M9 聚焦质量、性能与签名证据。</td></tr>
                 </table>
                 <div class="app-window" style="margin-top: 44px;">
                     <p data-i18n="pf.caption">先用合成 OEM 交付件试运行导入和索引；检查未解析引用、诊断与差异，再处理真实项目。遇到歧义结果应继续核查。</p>
@@ -393,7 +393,7 @@ closure: 7 objects in scope, relevant changes: 4, unrelated: 2, <span class="fla
             </div>
             <div class="kit-footer-bottom">
                 <span>© 2026 TuringLambda AI</span>
-                <span class="kit-mono">site-kit v1.0.3</span>
+                <span class="kit-mono">site-kit v1.1.0</span>
             </div>
         </div>
     </footer>
@@ -413,7 +413,7 @@ closure: 7 objects in scope, relevant changes: 4, unrelated: 2, <span class="fla
     "hero.lead": "检查 OEM 交付内容，追踪跨文件引用，对比两版 ARXML，找出与你的 ECU 相关的变化。进入厂商配置工具之前，先掌握结构和证据。",
     "hero.availability": "Windows 工程预览 · 未确认公开安装包 · 不替代厂商校验与代码生成",
     "hero.cta-guide": "查看工程使用指南",
-    "hero.term-title": "autarx — 真实命令与输出",
+    "hero.term-title": "autarx — 命令与输出示意",
     "vs.title": "先看清交付物，再开展 AUTOSAR 集成。",
     "vs.lead": "从交付清点、引用追踪到 ECU 影响分析，将 ARXML 变成可审查的工程信息。",
     "vs.s1t": "检查包",
@@ -459,7 +459,7 @@ closure: 7 objects in scope, relevant changes: 4, unrelated: 2, <span class="fla
     "pf.license": "许可",
     "pf.license-v": "源码可见，专有许可（source-available, proprietary）",
     "pf.milestone": "里程碑",
-    "pf.milestone-v": "分析栈已交付：语义引擎、语义 diff、ECU 影响分析、通信投影、厂商交接、受控编辑、MCP；Windows GUI 宿主已上线（2026-11 平台重置为 Windows 专用）；M9 商业化加固（授权、签名、性能画像）进行中",
+    "pf.milestone-v": "语义引擎、语义 diff、ECU 影响分析、通信投影、厂商交接、受控编辑及 MCP 已有实现；Windows GUI 正在验证。M9 聚焦质量、性能与签名证据。",
     "pf.caption": "先用合成 OEM 交付件试运行导入和索引；检查未解析引用、诊断与差异，再处理真实项目。遇到歧义结果应继续核查。",
     "dl.eyebrow": "可用性",
     "dl.t1": "Windows 工程预览。",
@@ -504,7 +504,7 @@ closure: 7 objects in scope, relevant changes: 4, unrelated: 2, <span class="fla
     "hero.lead": "Inspect OEM deliveries, trace references across files, compare ARXML revisions, and identify changes related to your ECU. Understand the structure and evidence before opening the vendor configurator.",
     "hero.availability": "Windows engineering preview · No confirmed public installer · Does not replace vendor validation or code generation",
     "hero.cta-guide": "Read the engineering guide",
-    "hero.term-title": "autarx — real commands, real output",
+    "hero.term-title": "autarx — illustrative commands and output",
     "vs.title": "Understand the delivery before AUTOSAR integration.",
     "vs.lead": "Turn ARXML into reviewable engineering information, from delivery inventory and reference tracing to ECU impact analysis.",
     "vs.s1t": "Inspect",
@@ -550,7 +550,7 @@ closure: 7 objects in scope, relevant changes: 4, unrelated: 2, <span class="fla
     "pf.license": "License",
     "pf.license-v": "Source-available, proprietary",
     "pf.milestone": "Milestone",
-    "pf.milestone-v": "Analysis stack shipped: semantic engine, semantic diff, ECU impact, communication projection, vendor hand-off, reviewed patching, MCP; the Windows GUI host is live (2026-11 platform reset to Windows-only); M9 commercial hardening (licensing, code signing, performance profiling) in progress",
+    "pf.milestone-v": "Semantic engine, semantic diff, ECU impact, communication projection, vendor hand-off, reviewed editing and MCP are implemented; Windows GUI is under qualification. M9 focuses on quality, performance and code-signing evidence.",
     "pf.caption": "Start with a synthetic OEM delivery, review indexing, unresolved references, diagnostics and diffs, then consider real project data. Treat ambiguous results as requiring further review.",
     "dl.eyebrow": "Availability",
     "dl.t1": "Windows engineering preview.",
@@ -584,34 +584,9 @@ closure: 7 objects in scope, relevant changes: 4, unrelated: 2, <span class="fla
   }
 }</script>
 
-    <!-- Parity sentinel for scripts/check_site_copy.py (site-content-parity.yml):
-         the six high-risk public claims must keep a zh no-JS HTML fallback and
-         zh+en entries in this single-quoted form. zh first — the checker compares
-         the first entry against the inline HTML fallback. Keep all three copies
-         (HTML fallback, kit-i18n, this block) in sync. -->
-    <script type="text/plain" id="kit-i18n-parity">
-    {
-        zh: {
-            'pf.desktop-v': 'Windows 原生宿主（WinUI 3）+ Racket 语义引擎',
-            'pf.platforms-v': 'Windows 10+（x64）——GUI 与 CLI 同平台；厂商工具链（DaVinci / tresos / ISOLAR）本身只在 Windows 上运行',
-            'pf.milestone-v': '分析栈已交付：语义引擎、语义 diff、ECU 影响分析、通信投影、厂商交接、受控编辑、MCP；Windows GUI 宿主已上线（2026-11 平台重置为 Windows 专用）；M9 质量、性能与签名验证进行中',
-            'pf.caption': '先用合成 OEM 交付件试运行导入和索引；检查未解析引用、诊断与差异，再处理真实项目。遇到歧义结果应继续核查。',
-            'dl.lead': 'GUI 与 CLI 同一个引擎、同一个平台：Windows 以 MSI 与便携 zip 交付工作台，CLI 另有自包含 zip——厂商工具链在哪，Autarx 就在哪。',
-            'status.lead': '当前状态：工作区语义引擎、语义 diff、ECU 影响分析、通信投影、受控编辑与 MCP 已有实现，Windows GUI 正在持续验证（2026-11 平台重置为 Windows 专用）。M9 聚焦真实性能、错误恢复与签名证据，而非商业授权。'
-        },
-        en: {
-            'pf.desktop-v': 'Native Windows host (WinUI 3) + Racket semantic engine',
-            'pf.platforms-v': 'Windows 10+ (x64) — GUI and CLI on the same platform; the vendor toolchain (DaVinci / tresos / ISOLAR) itself runs only on Windows',
-            'pf.milestone-v': 'Analysis stack shipped: semantic engine, semantic diff, ECU impact, communication projection, vendor hand-off, reviewed patching, MCP; the Windows GUI host is live (2026-11 platform reset to Windows-only); M9 commercial hardening (licensing, code signing, performance profiling) in progress',
-            'pf.caption': 'Start with a synthetic OEM delivery, review indexing, unresolved references, diagnostics and diffs, then consider real project data. Treat ambiguous results as requiring further review.',
-            'dl.lead': 'GUI and CLI share one engine and one platform: the Windows workbench ships as an MSI and a portable zip, the CLI as a self-contained zip — Autarx lives where the vendor toolchain lives.',
-            'status.lead': 'Where things stand: the full analysis stack is shipped — workspace semantic engine, semantic diff, ECU impact analysis, communication projection, vendor hand-off, reviewed editing and the MCP agent surface — and the GUI host is live (Windows-only since the 2026-11 platform reset). What remains of M9 commercial hardening: licensing, performance profiling, code signing.'
-        }
-    }
-    </script>
+    
 
-    <!-- Download config: Windows-only product (issue #56) — the GUI ships an MSI.
-         CLI zips link to the Releases page. -->
+    <!-- Current preview: release listing and guide, no automatic installer link. -->
     
 </body>
 
