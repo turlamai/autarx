@@ -24,6 +24,8 @@
          domain:object-references-json
          domain:unresolved-references-json
          domain:diff-workspaces-json
+         domain:trace-json
+         domain:impact-json
          domain:open_workspace
          domain:close_workspace
          domain:workspace_summary
@@ -140,7 +142,7 @@
                     'detail (format "~a" (or (object-change-element-type c) "?"))))
           'referenceChangeCount (length (workspace-diff-references d))))
 
-(define (domain:impact_for_ecu before after ecu-name)
+(define (compute-impact before after ecu-name)
   (define before-idx (build-workspace-index before))
   (define after-idx (build-workspace-index after))
   (define after-r (resolve-object after-idx ecu-name))
@@ -159,7 +161,25 @@
                          (eq? (resolution-status before-r) 'found))
                     (compare-workspaces before-idx after-idx #f)
                     #f))
-  (impact->dto report))
+  report)
+
+(define (domain:impact_for_ecu before after ecu-name)
+  (impact->dto (compute-impact before after ecu-name)))
+
+(define (domain:impact-json before after ecu-name)
+  (define r (compute-impact before after ecu-name))
+  (hasheq 'ecuPath (impact-report-ecu-path r)
+          'ecuRemoved (impact-report-ecu-removed r)
+          'closureSize (impact-report-closure-size r)
+          'relevantCount (impact-report-relevant-count r)
+          'unrelatedCount (impact-report-unrelated-count r)
+          'breakingCount (impact-report-breaking-count r)
+          'findings
+          (for/list ([f (in-list (impact-report-findings r))])
+            (hasheq 'rule (impact-finding-rule f)
+                    'severity (symbol->string (impact-finding-severity f))
+                    'objectPath (impact-finding-object-path f)
+                    'detail (impact-finding-detail f)))))
 
 (define (domain:communication)
   (comm->dto (build-communication (require-index))))
@@ -404,3 +424,30 @@
   (for/list ([r (in-list (workspace-index-references (require-index)))]
              #:unless (arx-reference-resolved r))
     (reference->json r)))
+
+
+;; Preserve ambiguous versus missing roots, and report actual BFS depths.
+(define (domain:trace-json name-or-path depth)
+  (unless (and (exact-integer? depth) (<= 0 depth 32))
+    (raise-argument-error 'trace-json "integer in 0..32" depth))
+  (define index (require-index))
+  (define r (resolve-object index name-or-path))
+  (define status (resolution-status r))
+  (define root (if (eq? status 'found)
+                   (semantic-object-absolute-path (resolution-object r))
+                   name-or-path))
+  (define result (and (eq? status 'found) (trace index root 'both depth)))
+  (hasheq 'status (symbol->string status)
+          'root root
+          'maxDepth depth
+          'nodes (if result
+                     (for/list ([n (in-list (trace-result-nodes result))])
+                       (hasheq 'path (trace-node-path n) 'depth (trace-node-depth n)))
+                     '())
+          'edges (if result
+                     (for/list ([e (in-list (trace-result-edges result))])
+                       (hasheq 'sourcePath (trace-edge-source-path e)
+                               'targetPath (trace-edge-target-path e)
+                               'kind (trace-edge-kind e)
+                               'depth (trace-edge-depth e)))
+                     '())))
