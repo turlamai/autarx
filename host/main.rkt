@@ -35,6 +35,12 @@
   [(POST "api/workspace/diff" #:returns GValue)
    (diffWorkspaces [before GString] [after GString])
    (with-workspace (lambda () (domain:diff-workspaces-json before after)))]
+  [(POST "api/objects/trace" #:returns GValue)
+   (traceObject [nameOrPath GString] [depth GInt64])
+   (with-workspace (lambda () (domain:trace-json nameOrPath depth)))]
+  [(POST "api/workspace/impact" #:returns GValue)
+   (impactWorkspace [before GString] [after GString] [ecuName GString])
+   (with-workspace (lambda () (domain:impact-json before after ecuName)))]
   [(POST "api/workspace/close" #:returns GBool)
    (closeWorkspace) (with-workspace domain:close_workspace)]
   [(POST "api/workspace/validate" #:returns GValue)
