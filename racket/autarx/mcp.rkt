@@ -4,9 +4,12 @@
 ;; McpJson.cs. Newline-delimited JSON-RPC 2.0. The envelope is written
 ;; COMPACT (single line, "id":null stays explicit); tool payloads use the
 ;; CLI JSON profile (indented, camelCase, null-omitted). No raw-write tool
-;; exists and every tools/call is appended to <workspace>/.autarx/audit.jsonl.
+;; exists. Initialized tool attempts are audited in an existing workspace
+;; .autarx directory; malformed protocol envelopes are rejected upstream.
 
-(require racket/file
+(require (prefix-in shared: mcp-stdio)
+         racket/date
+         racket/file
          racket/path
          racket/string
          json
@@ -22,51 +25,6 @@
          "jsonout.rkt")
 
 (provide serve)
-
-;; ---------------------------------------------------------------- envelope
-
-;; compact writer — no spaces after ':' or ','
-(define (compact-json v)
-  (define out (open-output-string))
-  (let go ([v v])
-    (cond
-      [(string? v) (display (jesc v) out)]
-      [(number? v) (display v out)]
-      [(boolean? v) (display (if v "true" "false") out)]
-      [(eq? v 'null) (display "null" out)]
-      [(list? v)
-       (if (and (pair? v) (pair? (car v)) (string? (caar v)))
-           (begin
-             (display "{" out)
-             (for ([f (in-list v)] [i (in-naturals)])
-               (when (> i 0) (display "," out))
-               (display (jesc (car f)) out)
-               (display ":" out)
-               (go (cdr f)))
-             (display "}" out))
-           (begin
-             (display "[" out)
-             (for ([item (in-list v)] [i (in-naturals)])
-               (when (> i 0) (display "," out))
-               (go item))
-             (display "]" out)))]))
-  (get-output-string out))
-
-(define (respond out id result)
-  (displayln (compact-json (list (cons "jsonrpc" "2.0")
-                                 (cons "id" id)
-                                 (cons "result" result)))
-             out)
-  (flush-output out))
-
-(define (respond-error out id code message)
-  (displayln (compact-json (list (cons "jsonrpc" "2.0")
-                                 (cons "id" id)
-                                 (cons "error"
-                                       (list (cons "code" code)
-                                             (cons "message" message)))))
-             out)
-  (flush-output out))
 
 ;; ---------------------------------------------------------------- tools
 
@@ -112,105 +70,23 @@
              '(workspace operations) '())))
 
 (define (tool-schema t)
-  ;; every property is declared as a string type per the v1.0.3 registry
   (define names
-    (append (map symbol->string (mcp-tool-required t))
-            (map (λ (o) (symbol->string (car o))) (mcp-tool-optional t))))
-  (define properties
-    (for/list ([n (in-list names)])
-      (cons n (list (cons "type" "string")
-                    (cons "description" "")))))
-  (define base
-    (list (cons "type" "object")
-          (cons "properties" properties)))
-  (if (null? (mcp-tool-required t))
-      base
-      (append base (list (cons "required"
-                               (map symbol->string (mcp-tool-required t)))))))
-
-;; ---------------------------------------------------------------- serve
+    (append (mcp-tool-required t) (map car (mcp-tool-optional t))))
+  (hasheq 'type "object"
+          'properties (for/hasheq ([n (in-list names)])
+                        (values n (hasheq 'type "string" 'description "")))
+          'required (map symbol->string (mcp-tool-required t))))
 
 (define (serve version)
-  (define in (current-input-port))
-  (define out (current-output-port))
-  (let loop ()
-    (define line (read-line in))
-    (unless (or (eof-object? line)
-                (and (string? line) (string=? line "bye")))
-      (unless (string-whitespace? line)
-        (handle-line line out version))
-      (loop))))
-
-(define (string-whitespace? s)
-  (for/and ([c (in-string s)]) (char-whitespace? c)))
-
-(define (handle-line line out version)
-  (define request
-    (with-handlers ([exn:fail:read? (λ (ex) 'parse-error)])
-      (string->jsexpr line)))
-  (cond
-    [(eq? request 'parse-error)
-     (respond-error out 'null -32700 "parse error")]
-    [(not (hash? request)) (void)]
-    [else
-     (define id (hash-ref request 'id 'null))
-     (define method (hash-ref request 'method #f))
-     (cond
-       [(not method) (void)] ; notifications and bare objects stay silent
-       [(and (hash-ref request 'id #f) (eq? id 'null)) (void)]
-       [(string=? method "initialize")
-        (respond out id
-                 (list (cons "protocolVersion" "2024-11-05")
-                       (cons "capabilities" (list (cons "tools" '())))
-                       (cons "serverInfo"
-                             (list (cons "name" "autarx")
-                                   (cons "version" version)))))]
-       [(string=? method "ping") (respond out id '())]
-       [(string=? method "tools/list")
-        (respond out id
-                 (list
-                  (cons "tools"
-                        (for/list ([t (in-list tools)])
-                          (list (cons "name" (mcp-tool-name t))
-                                (cons "description" (mcp-tool-description-string t))
-                                (cons "inputSchema" (tool-schema t)))))))]
-       [(string=? method "tools/call")
-        (define params (hash-ref request 'params (hash)))
-        (define name (hash-ref params 'name #f))
-        (define arguments (hash-ref params 'arguments (hash)))
-        (with-handlers ([exn:fail?
-                         (λ (ex)
-                           (respond out id
-                                    (list
-                                     (cons "content"
-                                           (list (list (cons "type" "text")
-                                                       (cons "text" (exn-message ex)))))
-                                     (cons "isError" #t))))])
-          (audit-log! name arguments)
-          (define found (for/first ([t (in-list tools)]
-                                    #:when (string=? (mcp-tool-name t) name))
-                          t))
-          (if (not found)
-              (respond out id
-                       (list
-                        (cons "content"
-                              (list (list (cons "type" "text")
-                                          (cons "text"
-                                                (format "unknown tool '~a'" name)))))
-                        (cons "isError" #t)))
-              (respond out id
-                       (list
-                        (cons "content"
-                              (list (list (cons "type" "text")
-                                          (cons "text"
-                                                (call-tool name arguments version)))))
-                        (cons "isError" #f)))))]
-       [(not (hash-ref request 'id #f)) (void)]
-       [else
-        (respond-error out id -32601
-                       (format "unknown method '~a'" method))])]))
-
-(define (mcp-tool-description-string t) (mcp-tool-description t))
+  (shared:serve
+   #:name "autarx" #:version version
+   #:on-tool-attempt audit-log!
+   #:tools
+   (for/list ([t (in-list tools)])
+     (define name (mcp-tool-name t))
+     (shared:tool name (mcp-tool-description t) (tool-schema t)
+                  (lambda (arguments)
+                    (shared:text-result (call-tool name arguments version)))))))
 
 ;; best-effort audit: never blocks the tool
 (define (audit-log! name arguments)
