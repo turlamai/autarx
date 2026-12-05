@@ -21,7 +21,8 @@
          "vendor.rkt"
          "patch.rkt"
          (prefix-in u: "update.rkt")
-         "jsonout.rkt")
+         "jsonout.rkt"
+         (prefix-in mcp: "mcp.rkt"))
 
 ;; Look for rivet-app-info.rktd next to the running executable (or its
 ;; parent, for lib/-style layouts) and return its version field.
@@ -2064,7 +2065,7 @@
 ;; ---------------------------------------------------------------- mcp
 
 (define (mcp-serve)
-  ((dynamic-require 'autarx/mcp 'serve) autarx-version))
+  (mcp:serve autarx-version))
 
 
 ;; --cluster resolution: only the clusters list is replaced (an empty
