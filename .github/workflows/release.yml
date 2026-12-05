@@ -55,6 +55,9 @@ jobs:
       - name: Install Rivet (catalog)
         run: raco pkg install --auto --no-docs 'https://github.com/turlamai/rivet.git#${{ env.RIVET_PIN }}'
         shell: bash
+      - name: Install shared MCP transport
+        shell: bash
+        run: raco pkg install --auto --no-docs --name mcp-stdio 'https://github.com/turlamai/mcp-stdio.git#v0.1.0'
       - name: Link autarx core
         run: raco pkg install --auto --no-docs --name autarx-core --link "file://$(cygpath -m "$GITHUB_WORKSPACE/racket")"
         shell: bash
@@ -87,6 +90,9 @@ jobs:
       - name: Install crypto (updater dependency)
         shell: pwsh
         run: raco pkg install --auto --no-docs crypto
+      - name: Install shared MCP transport
+        shell: bash
+        run: raco pkg install --auto --no-docs --name mcp-stdio 'https://github.com/turlamai/mcp-stdio.git#v0.1.0'
       - name: Link autarx core
         shell: bash
         # cygpath -m: Racket needs a Windows-mixed path in the file:// URL —
