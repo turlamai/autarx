@@ -56,6 +56,9 @@ mv rivet-app-info.rktd "$DIST/rivet-app-info.rktd"
 
 echo "build-cli: smoke (version must read from the metadata file)…"
 "$APP_BIN" --help | head -1
+printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"archive-smoke","version":"1"}}}' | "$APP_BIN" mcp > "$OUT_DIR/mcp-smoke.json"
+grep -q '"protocolVersion":"2024-11-05"' "$OUT_DIR/mcp-smoke.json"
+rm -f "$OUT_DIR/mcp-smoke.json"
 
 ZIP="$OUT_DIR/autarx-$VERSION-$OS-$ARCH.zip"
 if command -v zip >/dev/null 2>&1; then
