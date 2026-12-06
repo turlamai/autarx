@@ -46,3 +46,11 @@ Autarx 是 Windows 专用产品——它伴随只跑在 Windows 上的厂商工�
 - [产品支持范围](../docs/PRODUCT.md)
 - [项目说明与开发入口](../README.zh-CN.md)
 - [现行许可证](../LICENSE)
+
+### MCP stdio
+
+MCP 服务使用标准 JSON-RPC 初始化：发送包含 protocolVersion、capabilities 和 clientInfo 的 `initialize` 请求，再发送 `notifications/initialized` 通知。关闭 stdin 结束会话，不再支持旧版 `bye` 文本行。已初始化的工具调用（包括未知工具）在工作空间已有 `.autarx` 目录时保留尽力审计，非法协议报文在分发前拒绝。从源码运行时先安装 `mcp-stdio` v0.1.0，再链接核心包；打包 CLI 内嵌该依赖。
+
+```sh
+raco pkg install --auto --no-docs 'https://github.com/turlamai/mcp-stdio.git#v0.1.0'
+```
