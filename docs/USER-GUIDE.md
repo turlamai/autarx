@@ -46,3 +46,11 @@ Report problems in [GitHub Issues](https://github.com/turlamai/autarx/issues), i
 - [Supported product scope](../docs/PRODUCT.md)
 - [Project overview and development](../README.md)
 - [Current licence](../LICENSE)
+
+### MCP stdio
+
+The MCP server uses standard JSON-RPC initialization: send `initialize` with protocolVersion, capabilities and clientInfo, then `notifications/initialized`. Close stdin to end the session; the old `bye` line is not supported. Initialized requests to call tools (including unknown tools) retain best-effort auditing when the workspace already has a `.autarx` directory. Malformed protocol envelopes are rejected before dispatch. For source use, install `mcp-stdio` v0.1.0 before linking the core; the packaged CLI embeds the dependency.
+
+```sh
+raco pkg install --auto --no-docs 'https://github.com/turlamai/mcp-stdio.git#v0.1.0'
+```

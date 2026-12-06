@@ -35,6 +35,7 @@ jobs:
         shell: pwsh
         run: |
           raco pkg install --auto --no-docs "https://github.com/turlamai/rivet.git#$env:RIVET_PIN" crypto
+          raco pkg install --auto --no-docs --name mcp-stdio 'https://github.com/turlamai/mcp-stdio.git#v0.1.0'
           raco pkg install --auto --no-docs --name autarx-core --link racket
       - name: Run executable product acceptance
         run: raco rivet acceptance --json
