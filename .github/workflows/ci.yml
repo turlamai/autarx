@@ -63,6 +63,9 @@ jobs:
       - name: Compile replacement Glaze host
         shell: bash
         run: raco make host/main.rkt
+      - name: Verify Glaze read-only workbench HTTP contract
+        shell: bash
+        run: raco test tests/glaze-http-test.rkt
       - name: Contract tests (+ update channels)
         shell: bash
         run: raco test racket/
