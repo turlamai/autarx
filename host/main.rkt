@@ -2,7 +2,7 @@
 ;; Read-only workbench carrier; patch mutation stays outside this slice.
 (require glaze/app glaze/api glaze/api-macros glaze/types glaze/events
          racket/runtime-path "../racket/autarx/domain.rkt")
-(provide api)
+(provide api bus)
 (define bus (make-event-bus))
 (define lock (make-semaphore 1))
 (define (with-workspace thunk)
