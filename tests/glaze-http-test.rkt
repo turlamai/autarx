@@ -40,9 +40,9 @@
         (lambda ()
           (define-values (client-status client) (call "GET" "/glaze/api.js" #:authorized? #f))
           (check-true (ok? client-status))
-          (for ([name '("openWorkspace" "overview" "findObjects" "listObjects"
-                        "objectReferences" "unresolvedReferences" "diffWorkspaces"
-                        "traceObject" "impactWorkspace" "closeWorkspace" "validateWorkspace")])
+          (for ([name '("workspaceOpen" "workspaceOverview" "objectsFind" "objectsList"
+                        "objectsReferences" "workspaceUnresolvedReferences" "workspaceDiff"
+                        "objectsTrace" "workspaceImpact" "workspaceClose" "workspaceValidate")])
             (check-true (string-contains? client name)))
           (define workspace (hasheq 'path (path->string delivery)))
           (define-values (denied _) (call "POST" "/api/workspace/open" workspace #:authorized? #f))
