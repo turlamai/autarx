@@ -5,7 +5,7 @@ set -euo pipefail
 source_file="${1:?version source required}"
 : "${GH_REPO:?}" "${GITHUB_SHA:?}"
 if [[ "$source_file" == rivet.rktd ]]; then
-  version="$(sed -nE 's/^[[:space:]]*\(version \. "([0-9]+\.[0-9]+\.[0-9]+)"\).*/\1/p' "$source_file")"
+  version="$(sed -nE 's/^.*\(version \. "([0-9]+\.[0-9]+\.[0-9]+)"\).*/\1/p' "$source_file")"
 else
   version="$(tr -d '[:space:]' < "$source_file")"
 fi
@@ -20,7 +20,7 @@ gh api --paginate "repos/$GH_REPO/pulls/$pr/files?per_page=100" --jq '.[].filena
 parent="$(git rev-parse "$GITHUB_SHA^1")"
 previous="$(git show "$parent:$source_file")"
 if [[ "$source_file" == rivet.rktd ]]; then
-  previous="$(printf '%s\n' "$previous" | sed -nE 's/^[[:space:]]*\(version \. "([0-9]+\.[0-9]+\.[0-9]+)"\).*/\1/p')"
+  previous="$(printf '%s\n' "$previous" | sed -nE 's/^.*\(version \. "([0-9]+\.[0-9]+\.[0-9]+)"\).*/\1/p')"
 else
   previous="$(printf '%s' "$previous" | tr -d '[:space:]')"
 fi
