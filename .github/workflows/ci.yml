@@ -23,7 +23,7 @@ jobs:
   # the scripts are easiest to run; it promises nothing about platforms.
   release-contract:
     name: Offline release trust-root contract
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v7
       - name: Check Ed25519 release trust roots and canonical update feeds
@@ -32,18 +32,12 @@ jobs:
   # Windows is the only shipped platform (issue #56): the engine tests run
   # on the release surface, not on adjacent platforms.
   test:
-    runs-on: windows-latest
+    runs-on: [self-hosted, windows, x64]
     steps:
       - uses: actions/checkout@v7
 
       - name: Set up Racket CS
-        uses: Bogdanp/setup-racket@v1.16
-        with:
-          architecture: x64
-          distribution: full
-          variant: CS
-          version: '9.3'
-
+      - name: Set up Racket CS
       - name: Install Rivet (catalog)
         shell: bash
         run: raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/rivet.git#${{ env.RIVET_PIN }}'
@@ -88,16 +82,11 @@ jobs:
 
   windows-host:
     name: Windows host (WinRT build)
-    runs-on: windows-latest
+    runs-on: [self-hosted, windows, x64]
     steps:
       - uses: actions/checkout@v7
       - name: Set up Racket CS
-        uses: Bogdanp/setup-racket@v1.16
-        with:
-          architecture: x64
-          distribution: full
-          variant: CS
-          version: '9.3'
+      - name: Set up Racket CS
       - name: Install Rivet (catalog)
         shell: bash
         run: raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/rivet.git#${{ env.RIVET_PIN }}'

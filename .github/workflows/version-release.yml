@@ -16,16 +16,12 @@ concurrency:
 
 jobs:
   tag-after-green:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: Bogdanp/setup-racket@v1.16
-        with:
-          version: stable
-          distribution: full
       - name: Validate approval, version and signing configuration
         env:
           RELEASE_APPROVED: ${{ vars.AUTARX_STABLE_RELEASE_APPROVED }}

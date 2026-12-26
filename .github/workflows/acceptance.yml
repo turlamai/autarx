@@ -21,16 +21,10 @@ concurrency:
 jobs:
   windows:
     name: Windows packaged WinUI acceptance
-    runs-on: windows-latest
+    runs-on: [self-hosted, windows, x64]
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
-      - uses: Bogdanp/setup-racket@v1.16
-        with:
-          version: '9.3'
-          architecture: x64
-          distribution: full
-          variant: CS
       - name: Install pinned dependencies and link core
         shell: pwsh
         run: |

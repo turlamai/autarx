@@ -20,16 +20,13 @@ permissions:
 jobs:
   validate:
     name: Validate release tag
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Install Racket
-        uses: Bogdanp/setup-racket@v1.16
-        with:
-          version: stable
-          distribution: full
+      - name: Install Racket
       - name: Check release tag against the version single source
         run: |
           [[ "$GITHUB_REF" == refs/tags/v* ]] || { echo "::error::Release requires a version tag"; exit 1; }
@@ -43,15 +40,11 @@ jobs:
   cli:
     name: CLI zip (windows-x64)
     needs: validate
-    runs-on: windows-latest
+    runs-on: [self-hosted, windows, x64]
     steps:
       - uses: actions/checkout@v7
       - name: Install Racket
-        uses: Bogdanp/setup-racket@v1.16
-        with:
-          architecture: x64
-          version: stable
-          distribution: full
+      - name: Install Racket
       - name: Install Rivet (catalog)
         run: raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/rivet.git#${{ env.RIVET_PIN }}'
         shell: bash
@@ -72,15 +65,11 @@ jobs:
   windows:
     name: Windows workbench (x64)
     needs: validate
-    runs-on: windows-latest
+    runs-on: [self-hosted, windows, x64]
     steps:
       - uses: actions/checkout@v7
       - name: Install Racket
-        uses: Bogdanp/setup-racket@v1.16
-        with:
-          architecture: x64
-          version: stable
-          distribution: full
+      - name: Install Racket
       - name: Install Rivet (catalog)
         shell: bash
         run: raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/rivet.git#${{ env.RIVET_PIN }}'
@@ -125,10 +114,10 @@ jobs:
     runs-on: [self-hosted, macos-vmpal]
     steps:
       - uses: actions/checkout@v7
-      - name: Use Racket on the shared macOS runner
+      - name: Use the Racket preinstalled on the shared runner
         shell: bash
         run: |
-          # Racket is preinstalled in the VMPal macOS virtual machine.
+          # Racket is preinstalled on every shared self-hosted runner.
           echo "$HOME/tools/racket-9.3/bin" >> "$GITHUB_PATH"
           if [ -d "$HOME/tools/cmake/CMake.app/Contents/bin" ]; then
             echo "$HOME/tools/cmake/CMake.app/Contents/bin" >> "$GITHUB_PATH"
